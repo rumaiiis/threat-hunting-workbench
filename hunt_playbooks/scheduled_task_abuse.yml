@@ -1,0 +1,37 @@
+name: Scheduled Task Abuse for Execution
+description: Hunt for adversary abuse of scheduled tasks for code execution and persistence
+tactic: execution
+technique_id: T1053.005
+technique_name: "Scheduled Task/Job: Scheduled Task"
+hypothesis_template: "An adversary created or modified scheduled tasks to execute malicious payloads on a recurring schedule"
+data_sources:
+  - Security Event Log (4698)
+  - Sysmon Event ID 1
+  - Task Scheduler Operational Log
+indicators:
+  - Tasks with actions pointing to temp directories
+  - Tasks with encoded PowerShell commands
+  - Tasks created by non-admin accounts
+  - Tasks with SYSTEM-level execution from user context
+hunt_steps:
+  - action: query
+    description: "Search for schtasks.exe /create with /sc and /tr parameters"
+  - action: investigate
+    description: "Review task actions - executables in temp/AppData paths are suspicious"
+  - action: query
+    description: "Search Security Event ID 4698 for tasks created by non-standard accounts"
+  - action: correlate
+    description: "Cross-reference task creation time with known compromise indicators"
+  - action: collect
+    description: "Document task details including schedule, action, and creating account"
+queries:
+  kql: |
+    SecurityEvent
+    | where EventID == 4688
+    | where NewProcessName endswith "\\schtasks.exe"
+    | where CommandLine has "/create"
+    | project TimeGenerated, Computer, Account, CommandLine
+  spl: |
+    index=windows EventCode=1
+    | search Image="*\\schtasks.exe" CommandLine="*/create*"
+    | table _time, ComputerName, User, CommandLine

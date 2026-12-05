@@ -1,0 +1,36 @@
+name: Privilege Escalation Indicators
+description: Hunt for privilege escalation attempts including UAC bypass and token manipulation
+tactic: privilege-escalation
+technique_id: T1548.002
+technique_name: "Abuse Elevation Control Mechanism: Bypass UAC"
+hypothesis_template: "An adversary bypassed UAC or escalated privileges through token manipulation"
+data_sources:
+  - Process Creation Logs
+  - Sysmon Event ID 1
+  - Registry Monitoring
+indicators:
+  - fodhelper.exe or eventvwr.exe command hijack
+  - High-integrity processes from medium-integrity parents
+  - Token impersonation via named pipes
+  - Unusual auto-elevated processes
+hunt_steps:
+  - action: query
+    description: "Search for processes using known UAC bypass techniques"
+  - action: investigate
+    description: "Identify high-integrity processes spawned from medium-integrity parents"
+  - action: query
+    description: "Search for registry modifications to ms-settings or shell\\open\\command keys"
+  - action: correlate
+    description: "Correlate privilege escalation with subsequent high-privilege actions"
+  - action: collect
+    description: "Document escalation path, technique used, and resulting privilege level"
+queries:
+  kql: |
+    SecurityEvent
+    | where EventID == 4688
+    | where NewProcessName has_any ("fodhelper.exe", "eventvwr.exe", "sdclt.exe", "cmstp.exe")
+    | project TimeGenerated, Computer, Account, NewProcessName, CommandLine
+  spl: |
+    index=windows EventCode=1
+    | search Image IN ("*\\fodhelper.exe", "*\\eventvwr.exe", "*\\sdclt.exe", "*\\cmstp.exe")
+    | table _time, ComputerName, User, Image, CommandLine

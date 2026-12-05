@@ -1,0 +1,40 @@
+name: DNS Tunneling Detection
+description: Hunt for DNS-based data exfiltration and command and control channels
+tactic: command-and-control
+technique_id: T1071.004
+technique_name: "Application Layer Protocol: DNS"
+hypothesis_template: "An adversary is using DNS queries to tunnel data or establish a covert C2 channel"
+data_sources:
+  - DNS Query Logs
+  - Passive DNS
+  - Network Flow Data
+indicators:
+  - High-entropy subdomain queries
+  - Excessive queries to a single domain
+  - TXT record queries with encoded data
+  - Unusually long DNS query names
+  - High query volume from a single host
+hunt_steps:
+  - action: query
+    description: "Calculate entropy of subdomain labels in DNS queries"
+  - action: investigate
+    description: "Identify domains with more than 100 queries per hour from a single source"
+  - action: query
+    description: "Search for DNS TXT record queries with Base64-encoded content"
+  - action: correlate
+    description: "Cross-reference high-entropy domains with known DNS tunneling tools"
+  - action: collect
+    description: "Document DNS tunneling indicators and affected hosts"
+queries:
+  kql: |
+    DnsEvents
+    | extend SubdomainLength = strlen(tostring(split(Name, ".")[0]))
+    | where SubdomainLength > 25
+    | summarize QueryCount = count() by ClientIP, Name
+    | where QueryCount > 50
+  spl: |
+    index=dns sourcetype="stream:dns"
+    | eval subdomain_length=len(mvindex(split(query, "."), 0))
+    | where subdomain_length > 25
+    | stats count by src_ip, query
+    | where count > 50

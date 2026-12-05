@@ -1,0 +1,41 @@
+name: RDP Lateral Movement Hunt
+description: Investigate lateral movement via Remote Desktop Protocol between internal hosts
+tactic: lateral-movement
+technique_id: T1021.001
+technique_name: Remote Desktop Protocol
+hypothesis_template: "An adversary is using RDP to move laterally between internal hosts using compromised credentials"
+data_sources:
+  - Windows Security Event Log (4624, 4625)
+  - Network Flow Data (port 3389)
+  - Sysmon Event ID 3 (Network Connection)
+indicators:
+  - RDP sessions between servers (server-to-server)
+  - RDP from non-admin workstations to servers
+  - RDP sessions outside business hours
+  - Multiple hosts accessed by same account in short window
+hunt_steps:
+  - action: query
+    description: "Search for Logon Type 10 (RemoteInteractive) events from unusual source hosts"
+  - action: investigate
+    description: "Identify accounts with RDP sessions to more than 3 unique hosts in a 1-hour window"
+  - action: correlate
+    description: "Cross-reference RDP source hosts with known admin workstations - flag unknown sources"
+  - action: query
+    description: "Search for failed RDP attempts (4625) preceding successful logons from same source"
+  - action: collect
+    description: "Gather RDP session details including source IP, target host, account, and timestamp"
+  - action: investigate
+    description: "Check if RDP source hosts have indicators of prior compromise (credential dumps, malware)"
+queries:
+  kql: |
+    SecurityEvent
+    | where EventID == 4624 and LogonType == 10
+    | summarize SessionCount = count(), Targets = make_set(Computer) by IpAddress, Account
+    | where SessionCount > 3
+  spl: |
+    index=windows EventCode=4624 Logon_Type=10
+    | stats count as SessionCount, dc(ComputerName) as UniqueTargets by Source_Network_Address, Account_Name
+    | where SessionCount > 3
+references:
+  - "MITRE ATT&CK T1021.001"
+  - "https://attack.mitre.org/techniques/T1021/001/"

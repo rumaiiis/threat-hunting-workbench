@@ -1,0 +1,41 @@
+name: Living-off-the-Land Binaries
+description: Hunt for abuse of legitimate Windows binaries for malicious purposes
+tactic: defense-evasion
+technique_id: T1218.005
+technique_name: "System Binary Proxy Execution: Mshta"
+hypothesis_template: "An adversary is abusing LOLBAS binaries to execute malicious payloads and evade detection"
+data_sources:
+  - Process Creation Logs
+  - Sysmon Event ID 1
+  - Command Line Auditing
+indicators:
+  - mshta.exe running HTA or inline scripts
+  - certutil.exe downloading files
+  - regsvr32.exe loading remote scriptlets
+  - rundll32.exe executing unusual DLLs
+  - bitsadmin.exe transferring files
+hunt_steps:
+  - action: query
+    description: "Search for LOLBAS binary execution with suspicious command line parameters"
+  - action: investigate
+    description: "Review parent process chains for LOLBAS binaries - unusual parents indicate abuse"
+  - action: query
+    description: "Search for certutil.exe with -urlcache or -decode flags"
+  - action: query
+    description: "Search for regsvr32.exe with /s /n /u /i flags (Squiblydoo technique)"
+  - action: correlate
+    description: "Correlate LOLBAS execution with network connections and file creation events"
+  - action: collect
+    description: "Document LOLBAS abuse patterns with full command lines and process trees"
+queries:
+  kql: |
+    SecurityEvent
+    | where EventID == 4688
+    | where NewProcessName has_any ("mshta.exe", "certutil.exe", "regsvr32.exe", "rundll32.exe", "bitsadmin.exe")
+    | where CommandLine has_any ("http", "-urlcache", "-decode", "/i:", "javascript:", "vbscript:")
+    | project TimeGenerated, Computer, Account, ParentProcessName, NewProcessName, CommandLine
+  spl: |
+    index=windows EventCode=1
+    | search Image IN ("*\\mshta.exe", "*\\certutil.exe", "*\\regsvr32.exe", "*\\rundll32.exe", "*\\bitsadmin.exe")
+    | search CommandLine IN ("*http*", "*-urlcache*", "*-decode*", "*/i:*", "*javascript:*")
+    | table _time, ComputerName, User, ParentImage, Image, CommandLine

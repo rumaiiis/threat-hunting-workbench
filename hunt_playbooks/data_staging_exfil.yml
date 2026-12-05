@@ -1,0 +1,41 @@
+name: Data Staging and Exfiltration
+description: Hunt for data collection, staging, and exfiltration activity
+tactic: exfiltration
+technique_id: T1048.003
+technique_name: "Exfiltration Over Alternative Protocol: Unencrypted"
+hypothesis_template: "An adversary is staging collected data and exfiltrating it over unencrypted channels"
+data_sources:
+  - File System Monitoring
+  - Network Flow Data
+  - Proxy Logs
+  - DLP Logs
+indicators:
+  - Archive creation in temp or staging directories
+  - Large outbound transfers over cleartext protocols
+  - FTP uploads from internal hosts
+  - HTTP POST requests with large body sizes
+hunt_steps:
+  - action: query
+    description: "Search for archive tool execution (7z, rar, zip) targeting sensitive directories"
+  - action: investigate
+    description: "Identify large file creations in temp or staging directories"
+  - action: query
+    description: "Search for outbound FTP connections from internal hosts"
+  - action: query
+    description: "Identify HTTP POST requests exceeding 10MB to external hosts"
+  - action: correlate
+    description: "Correlate archive creation with subsequent outbound transfers"
+  - action: collect
+    description: "Document data staging locations, file sizes, and exfiltration channels"
+queries:
+  kql: |
+    CommonSecurityLog
+    | where DeviceAction == "allow"
+    | where DestinationPort in (20, 21, 80)
+    | summarize TotalBytes = sum(SentBytes) by SourceIP, DestinationIP
+    | where TotalBytes > 10485760
+  spl: |
+    index=network
+    | where dest_port IN (20, 21, 80)
+    | stats sum(bytes_out) as TotalBytes by src_ip, dest_ip
+    | where TotalBytes > 10485760

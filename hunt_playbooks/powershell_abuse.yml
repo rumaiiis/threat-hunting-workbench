@@ -1,0 +1,41 @@
+name: PowerShell Abuse Detection
+description: Hunt for malicious PowerShell usage including download cradles and encoded commands
+tactic: execution
+technique_id: T1059.001
+technique_name: "Command and Scripting Interpreter: PowerShell"
+hypothesis_template: "An adversary is using PowerShell for command execution with obfuscation or download cradles"
+data_sources:
+  - PowerShell Script Block Logging (4104)
+  - PowerShell Module Logging
+  - Process Creation Logs
+indicators:
+  - Encoded command parameter (-enc, -EncodedCommand)
+  - Execution policy bypass
+  - Download cradles (Net.WebClient, IWR, Invoke-WebRequest)
+  - Obfuscation techniques (string concatenation, char arrays)
+  - AMSI bypass attempts
+hunt_steps:
+  - action: query
+    description: "Search for PowerShell processes with -EncodedCommand or -enc flags"
+  - action: investigate
+    description: "Decode Base64 encoded commands and analyze payload content"
+  - action: query
+    description: "Search Script Block Logging for download cradle patterns"
+  - action: query
+    description: "Search for AMSI bypass strings in PowerShell logs"
+  - action: correlate
+    description: "Correlate PowerShell execution with network connections for download cradles"
+  - action: collect
+    description: "Document decoded commands, download URLs, and execution context"
+queries:
+  kql: |
+    SecurityEvent
+    | where EventID == 4688
+    | where NewProcessName endswith "powershell.exe" or NewProcessName endswith "pwsh.exe"
+    | where CommandLine has_any ("-enc", "-EncodedCommand", "bypass", "IEX", "Invoke-Expression", "Net.WebClient")
+    | project TimeGenerated, Computer, Account, CommandLine
+  spl: |
+    index=windows EventCode=1
+    | search (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
+      (CommandLine="*-enc*" OR CommandLine="*bypass*" OR CommandLine="*IEX*" OR CommandLine="*Net.WebClient*")
+    | table _time, ComputerName, User, ParentImage, CommandLine

@@ -1,0 +1,36 @@
+name: Persistence via Scheduled Tasks
+description: Hunt for adversary-created scheduled tasks used for persistent execution
+tactic: persistence
+technique_id: T1053.005
+technique_name: "Scheduled Task/Job: Scheduled Task"
+hypothesis_template: "An adversary created scheduled tasks to maintain persistent access on compromised hosts"
+data_sources:
+  - Security Event Log (4698, 4699, 4700, 4702)
+  - Task Scheduler Operational Log
+  - Sysmon Event ID 1
+indicators:
+  - Tasks created via schtasks.exe
+  - Tasks with encoded or obfuscated commands
+  - Tasks running from temp directories
+  - Tasks created outside change windows
+hunt_steps:
+  - action: query
+    description: "Query Security Event ID 4698 for scheduled task creation events"
+  - action: investigate
+    description: "Review task actions for Base64 encoded commands or unusual executable paths"
+  - action: query
+    description: "Search for schtasks.exe with /create flag and suspicious action parameters"
+  - action: correlate
+    description: "Correlate task creation with known maintenance windows and change management"
+  - action: collect
+    description: "Document suspicious tasks with creation time, action, and triggering account"
+queries:
+  kql: |
+    SecurityEvent
+    | where EventID == 4698
+    | project TimeGenerated, Computer, Account, EventData
+    | order by TimeGenerated desc
+  spl: |
+    index=windows sourcetype="WinEventLog:Security" EventCode=4698
+    | table _time, ComputerName, Account_Name, TaskName
+    | sort -_time

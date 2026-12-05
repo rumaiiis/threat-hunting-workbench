@@ -1,0 +1,42 @@
+name: C2 Beaconing Pattern Detection
+description: Hunt for periodic callback patterns indicative of command and control beaconing
+tactic: command-and-control
+technique_id: T1573.001
+technique_name: "Encrypted Channel: Symmetric Cryptography"
+hypothesis_template: "An adversary has established a C2 channel with periodic beaconing to an external host"
+data_sources:
+  - Network Flow Data
+  - Proxy Logs
+  - Firewall Logs
+  - TLS/SSL Inspection Logs
+indicators:
+  - Regular interval connections to same external IP
+  - Consistent payload sizes in both directions
+  - Connections from non-browser processes
+  - Self-signed or unusual TLS certificates
+  - JA3 hashes matching known C2 frameworks
+hunt_steps:
+  - action: query
+    description: "Identify outbound connections with regular timing intervals (jitter analysis)"
+  - action: investigate
+    description: "Calculate connection interval standard deviation - low jitter suggests automated beaconing"
+  - action: query
+    description: "Search for processes making HTTPS connections that are not known browsers"
+  - action: correlate
+    description: "Cross-reference destination IPs with threat intelligence feeds"
+  - action: query
+    description: "Check JA3/JA3S fingerprints against known C2 framework signatures"
+  - action: collect
+    description: "Document beaconing patterns including interval, destination, certificate details"
+queries:
+  kql: |
+    CommonSecurityLog
+    | where DeviceAction == "allow"
+    | where DestinationIP !startswith "10." and DestinationIP !startswith "192.168."
+    | summarize Connections = count(), Times = make_list(TimeGenerated) by SourceIP, DestinationIP
+    | where Connections > 50
+  spl: |
+    index=network sourcetype="stream:tcp"
+    | where NOT cidrmatch("10.0.0.0/8", dest_ip) AND NOT cidrmatch("192.168.0.0/16", dest_ip)
+    | stats count as Connections by src_ip, dest_ip, dest_port
+    | where Connections > 50
