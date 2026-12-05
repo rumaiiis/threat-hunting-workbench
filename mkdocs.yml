@@ -1,0 +1,29 @@
+site_name: Threat Hunting Workbench
+site_url: https://rumaiiis.github.io/threat-hunting-workbench/
+repo_url: https://github.com/rumaiiis/threat-hunting-workbench
+repo_name: rumaiiis/threat-hunting-workbench
+
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: green
+    accent: green
+  features:
+    - navigation.sections
+    - navigation.expand
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Architecture: architecture.md
+  - CLI Reference: cli-reference.md
+  - Configuration: configuration.md
+
+markdown_extensions:
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - admonition
+  - toc:
+      permalink: true
