@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="390" viewBox="0 0 820 390">
+  <rect width="820" height="390" rx="8" ry="8" fill="#0a0a0a" />
+  <rect width="820" height="32" rx="8" ry="8" fill="#1a1a1a" />
+  <rect y="24" width="820" height="8" fill="#1a1a1a" />
+  <circle cx="16" cy="16" r="6" fill="#ff5f56" />
+  <circle cx="36" cy="16" r="6" fill="#ffbd2e" />
+  <circle cx="56" cy="16" r="6" fill="#27c93f" />
+  <text x="410" y="20" font-family="Menlo, Monaco, Consolas, monospace" font-size="12" fill="#666666" text-anchor="middle">Terminal</text>
+  <text x="20" y="70" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ff88">$ threat-hunt demo -o report.html</text>
+  <text x="20" y="90" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ff88">[*] Threat Hunting Workbench v1.0</text>
+  <text x="20" y="110" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#666666">[*] Demo mode: synthetic hunt data</text>
+  <text x="20" y="150" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ccff">Active Hunt: Lateral Movement via RDP</text>
+  <text x="20" y="170" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#cccccc">  Hypothesis: Adversary using RDP for lateral movement</text>
+  <text x="20" y="190" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#cccccc">  Tactic: TA0008 (Lateral Movement)</text>
+  <text x="20" y="210" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#cccccc">  Technique: T1021.001 (Remote Desktop Protocol)</text>
+  <text x="20" y="250" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ccff">Generated Queries:</text>
+  <text x="20" y="270" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#666666">  KQL:   SecurityEvent | where EventID == 4624 and LogonType == 10</text>
+  <text x="20" y="290" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#666666">  SPL:   index=windows EventCode=4624 Logon_Type=10</text>
+  <text x="20" y="330" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#ffcc00">Evidence: 3 artifacts collected</text>
+  <text x="20" y="350" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ff88">Findings: 2 confirmed, 1 false positive</text>
+  <text x="20" y="370" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ff88">Hunt report saved: report.html</text>
+</svg>

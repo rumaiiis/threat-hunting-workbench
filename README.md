@@ -8,6 +8,10 @@
 
 Structured threat hunting management tool. Track hypotheses, collect evidence, run hunt playbooks mapped to MITRE ATT&CK, generate KQL and SPL queries, and produce professional hunt outcome reports.
 
+<p align="center">
+  <img src="assets/demo.svg" alt="Demo" width="800" />
+</p>
+
 ## Why this exists
 
 Threat hunting is often ad-hoc -- analysts run queries, find things, and document results in spreadsheets or wikis. This tool brings structure to the process: define hypotheses, map them to ATT&CK techniques, generate ready-to-run queries for Sentinel or Splunk, collect evidence with tags and timelines, record findings with severity ratings, and produce shareable HTML reports when the hunt closes.
