@@ -197,9 +197,10 @@ python3 -m pytest tests/test_queries.py -v
 
 ## Related projects
 
-- [attack-simulation-framework](https://github.com/rumaiiis/attack-simulation-framework) -- Adversary simulation with 155+ ATT&CK techniques
-- [detection-as-code](https://github.com/rumaiiis/detection-as-code) -- CI/CD pipeline for Sigma rules
-- [sentinel-coverage-dashboard](https://github.com/rumaiiis/sentinel-coverage-dashboard) -- ATT&CK coverage mapping
+- [detection-as-code](https://github.com/rumaiiis/detection-as-code) -- CI/CD pipeline for detection rules
+- [attack-simulation-framework](https://github.com/rumaiiis/attack-simulation-framework) -- Adversary emulation for validation
+- [sentinel-coverage-dashboard](https://github.com/rumaiiis/sentinel-coverage-dashboard) -- ATT&CK coverage gap analysis
+- [sigma-rule-generator](https://github.com/rumaiiis/sigma-rule-generator) -- Generate Sigma rules from hunt findings
 
 ## Author
 
