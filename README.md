@@ -5,6 +5,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 [![Docker](https://img.shields.io/badge/docker-ready-blue?style=flat-square)](https://hub.docker.com/r/rumaiiis/threat-hunting-workbench)
 [![Docs](https://img.shields.io/badge/docs-mkdocs-blue?style=flat-square)](https://rumaiiis.github.io/threat-hunting-workbench)
+[![CodeQL](https://github.com/rumaiiis/threat-hunting-workbench/actions/workflows/codeql.yml/badge.svg)](https://github.com/rumaiiis/threat-hunting-workbench/actions/workflows/codeql.yml)
 
 Structured threat hunting management tool. Track hypotheses, collect evidence, run hunt playbooks mapped to MITRE ATT&CK, generate KQL and SPL queries, and produce professional hunt outcome reports.
 
